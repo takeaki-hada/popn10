@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>POP'N 10!（ポップン・テン） - MP3＆10曲対応 10キー音ゲー</title>
+  <style>
+    /* =========================================================
+       POP'N 10! - Global Styles & Arcade Pop Theme
+       ========================================================= */
+    :root {
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --card-border: rgba(255, 255, 255, 0.88);
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --accent-pink: #ff3b8d;
+      --accent-yellow: #facc15;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #8b5cf6;
+      --shadow-pop: 0 10px 28px rgba(30, 41, 59, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(135deg, #ff7eb3 0%, #ffcf56 35%, #5ce1e6 70%, #7c83fd 100%);
+      background-size: 200% 200%;
+      animation: bgShift 16s ease infinite;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,0.22) 2px, transparent 2px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 1140px;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* =========================================================
+       Buttons & Cards
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18), 0 6px 14px rgba(0, 0, 0, 0.12);
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+
+    .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+    .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
+
+    .btn-pink { background: linear-gradient(180deg, #ff5ca8 0%, #e11d74 100%); }
+    .btn-cyan { background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%); }
+    .btn-yellow { background: linear-gradient(180deg, #fde047 0%, #eab308 100%); color: #422006; text-shadow: none; }
+    .btn-purple { background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%); }
+    .btn-green { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); }
+    .btn-gray { background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%); }
+    .btn-sm { padding: 6px 13px; font-size: 0.8rem; }
+
+    .card {
+      background: var(--card-bg);
+      border: 3px solid var(--card-border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-pop);
+      backdrop-filter: blur(8px);
+    }
+
+    /* =========================================================
+       SONG SELECT SCREEN
+       ========================================================= */
+    .menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #ff3b8d, #facc15, #22d3ee);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.35rem;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      box-shadow: 0 4px 12px rgba(255, 59, 141, 0.35);
+      transform: rotate(-6deg);
+    }
+
+    .logo-title {
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      background: linear-gradient(90deg, #ff2a85, #ff8a00, #00b4d8, #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .logo-sub {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .settings-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .setting-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .setting-select {
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-weight: 800;
+      background: #fff;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .setting-range {
+      width: 84px;
+      accent-color: var(--accent-pink);
+      cursor: pointer;
+    }
+
+    .toggle-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #f1f5f9;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .toggle-pill.on {
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #15803d;
+    }
+
+    .menu-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 325px;
+      gap: 14px;
+    }
+
+    .song-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .song-list::-webkit-scrollbar { width: 8px; }
+    .song-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.7); border-radius: 999px; }
+
+    .song-card {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .song-card:hover { transform: translateY(-2px); }
+
+    .song-card.selected {
+      border-color: #ff3b8d;
+      box-shadow: 0 0 0 3px rgba(255, 59, 141, 0.25), var(--shadow-pop);
+      background: #fff;
+    }
+
+    .song-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .song-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .song-num {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .song-genre {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+
+    .source-badge {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .source-badge.mp3 {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+
+    .source-badge.synth {
+      background: #f3e8ff;
+      color: #7e22ce;
+      border: 1px solid #d8b4fe;
+    }
+
+    .song-title {
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .song-meta {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #64748b;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .diff-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .diff-tab {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-weight: 900;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .diff-tab.easy.active { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .diff-tab.normal.active { background: #fef9c3; border-color: #eab308; color: #854d0e; }
+    .diff-tab.hyper.active { background: #ffe4e6; border-color: #f43f5e; color: #9f1239; }
+
+    .clear-badge {
+      font-size: 0.65rem;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #ec4899;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .clear-badge.fc {
+      background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
+    }
+
+    .menu-side {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .preview-box {
+      text-align: center;
+      padding: 10px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fdf2f8, #eff6ff);
+      border: 2px dashed #f9a8d4;
+    }
+
+    .key-guide-mini {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: 22px 22px;
+      gap: 3px;
+      margin-top: 8px;
+    }
+
+    .key-dot {
+      border-radius: 50%;
+      font-size: 0.65rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid rgba(0,0,0,0.2);
+      color: #1e293b;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+    }
+
+    .side-info-card {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 11px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .audio-status-box {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .audio-status-box.mp3 {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+
+    .audio-status-box.synth {
+      background: #faf5ff;
+      color: #6b21a8;
+      border: 1px solid #e9d5ff;
+    }
+
+    .play-cta {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* =========================================================
+       GAMEPLAY SCREEN
+       ========================================================= */
+    .game-hud {
+      display: grid;
+      grid-template-columns: 1.2fr 1.6fr 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .hud-song-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .hud-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hud-song-name {
+      font-weight: 900;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-diff-pill {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ff3b8d, #facc15, #22d3ee);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: #475569;
+    }
+
+    .gauge-clear-label {
+      color: #e11d48;
+      letter-spacing: 0.06em;
+    }
+
+    .gauge-bars {
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 2px;
+      height: 18px;
+      background: #0f172a;
+      padding: 3px;
+      border-radius: 8px;
+      border: 2px solid #334155;
+    }
+
+    .gauge-seg {
+      border-radius: 2px;
+      background: #1e293b;
+      transition: background 0.08s ease;
+    }
+
+    .gauge-seg.on.normal { background: linear-gradient(180deg, #4ade80, #06b6d4); }
+    .gauge-seg.on.clear { background: linear-gradient(180deg, #fde047, #ff2a85); box-shadow: 0 0 6px #ff2a85; }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .score-box { text-align: right; }
+    .score-label { font-size: 0.68rem; font-weight: 900; color: #64748b; letter-spacing: 0.08em; }
+    .score-val { font-size: 1.35rem; font-weight: 900; font-variant-numeric: tabular-nums; color: #0f172a; line-height: 1; }
+
+    .game-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 12px;
+    }
+
+    .playfield-card {
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 12px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      border-radius: 22px;
+      box-shadow: var(--shadow-pop);
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-container {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 14px 14px 6px 6px;
+      overflow: hidden;
+      background: #0b1120;
+    }
+
+    #gameCanvas { display: block; width: 100%; height: 100%; }
+
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .countdown-overlay.active { display: flex; }
+
+    .countdown-text {
+      font-size: 4.8rem;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 6px 0 #ff3b8d, 0 12px 25px rgba(0,0,0,0.4);
+    }
+
+    .button-deck {
+      margin-top: 8px;
+      padding: 10px 6px 12px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-radius: 14px;
+      border: 2px solid #334155;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: 46px 46px;
+      gap: 4px 2px;
+      align-items: center;
+      justify-items: center;
+      flex-shrink: 0;
+    }
+
+    .arcade-btn {
+      width: 86%;
+      max-width: 54px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), inset 0 4px 6px rgba(255, 255, 255, 0.65);
+      transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.05s ease;
+      color: #0f172a;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.6);
+    }
+
+    .arcade-btn.pressed {
+      transform: translateY(4px) scale(0.95);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 0 18px 4px var(--btn-glow, #fff);
+      filter: brightness(1.22);
+    }
+
+    .mascot-panel {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .mascot-bubble {
+      background: #fff;
+      border: 2px solid #f472b6;
+      border-radius: 16px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #be185d;
+      width: 100%;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mascot-svg-wrap {
+      width: 150px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .live-stats {
+      width: 100%;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .stat-item { display: flex; justify-content: space-between; padding: 2px 4px; }
+    .c-cool { color: #0284c7; }
+    .c-great { color: #d97706; }
+    .c-good { color: #16a34a; }
+    .c-bad { color: #e11d48; }
+
+    /* =========================================================
+       MODALS (KEY CONFIG, LOCAL MP3 LOADER, PAUSE, RESULT)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: #0f172a;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .key-config-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: 46px 46px;
+      gap: 6px 4px;
+      background: #0f172a;
+      padding: 12px 8px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    .key-remap-btn {
+      border-radius: 50%;
+      border: 3px solid #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-remap-btn.listening {
+      background: #ff3b8d !important;
+      color: #fff !important;
+      transform: scale(1.1);
+    }
+
+    /* Local MP3 Modal Form */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      text-align: left;
+      margin: 14px 0;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+    }
+
+    .form-field.full { grid-column: span 2; }
+
+    .text-input {
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0f172a;
+      background: #fff;
+    }
+
+    /* Result Screen */
+    .result-banner {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    .result-banner.clear {
+      background: linear-gradient(90deg, #ff2a85, #facc15, #06b6d4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .result-banner.failed { color: #64748b; }
+
+    .result-grade-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin: 14px 0;
+    }
+
+    .grade-circle {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, #ff3b8d, #f59e0b);
+      box-shadow: 0 8px 20px rgba(255, 59, 141, 0.35);
+      border: 4px solid #fff;
+    }
+
+    .result-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .res-stat-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px 4px;
+    }
+
+    .res-stat-label { font-size: 0.72rem; font-weight: 900; }
+    .res-stat-num { font-size: 1.2rem; font-weight: 900; color: #0f172a; }
+
+    @media (max-width: 860px) {
+      .menu-body { grid-template-columns: 1fr; }
+      .menu-side { display: none; }
+      .game-stage { grid-template-columns: 1fr; }
+      .mascot-panel { display: none; }
+      .game-hud { grid-template-columns: 1fr 1fr; }
+      .gauge-wrap { grid-column: span 2; order: 3; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- =========================================================
+       SCREEN 1: SONG SELECT (10 SONGS + LOCAL MP3 LOADER)
+       ========================================================= -->
+  <section id="menuScreen" class="screen active">
+    <header class="card menu-header">
+      <div class="logo-wrap">
+        <div class="logo-badge">10</div>
+        <div>
+          <div class="logo-title">POP'N 10!</div>
+          <div class="logo-sub">ポップン・テン ★ MP3音源＆10曲対応 10キー音ゲー</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="openLocalMp3Btn" class="btn btn-green btn-sm">📂 手持ちのMP3を読み込む</button>
+        <button id="openKeyConfigBtn" class="btn btn-purple btn-sm">⌨️ キー設定</button>
+      </div>
+    </header>
+
+    <div class="card settings-bar">
+      <div class="setting-group">
+        <span>⚡ HI-SPEED</span>
+        <select id="hiSpeedSelect" class="setting-select">
+          <option value="1.0">1.0x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2.0" selected>2.0x</option>
+          <option value="2.5">2.5x</option>
+          <option value="3.0">3.0x</option>
+          <option value="3.5">3.5x</option>
+          <option value="4.0">4.0x</option>
+        </select>
+      </div>
+      <div class="setting-group">
+        <span>⏱️ 判定調整</span>
+        <input id="offsetRange" class="setting-range" type="range" min="-200" max="200" step="5" value="0" />
+        <span id="offsetVal" style="min-width:52px; text-align:right;">0ms</span>
+      </div>
+      <div class="setting-group">
+        <span>🔊 音量</span>
+        <input id="volumeRange" class="setting-range" type="range" min="0" max="100" step="5" value="80" />
+      </div>
+      <div class="setting-group">
+        <span>🎵 打鍵音</span>
+        <button id="hitSoundToggle" class="toggle-pill on">ON</button>
+      </div>
+    </div>
+
+    <div class="menu-body">
+      <div id="songList" class="song-list"></div>
+
+      <aside class="card menu-side">
+        <div>
+          <div class="preview-box">
+            <div style="font-size:0.78rem; font-weight:900; color:#db2777;">現在の10キー配置（2段）</div>
+            <div id="miniKeyGuide" class="key-guide-mini"></div>
+            <div style="font-size:0.7rem; color:#64748b; margin-top:6px; font-weight:700;">
+              上段4キー＋下段6キーの対称配置
+            </div>
+          </div>
+
+          <div class="side-info-card" style="margin-top:10px;">
+            <div style="font-size:0.76rem; font-weight:900; color:#475569;">選択中の楽曲・譜面</div>
+            <div id="sideSongTitle" style="font-size:1.05rem; font-weight:900; color:#0f172a; margin-top:2px;">-</div>
+            <div id="sideDiffInfo" style="font-size:0.8rem; font-weight:800; color:#64748b; margin-top:4px;">-</div>
+            <div id="sideBestScore" style="font-size:0.84rem; font-weight:900; color:#0284c7; margin-top:5px;">ハイスコア: 0</div>
+            <div id="sideAudioStatus" class="audio-status-box synth">音源チェック中...</div>
+          </div>
+        </div>
+
+        <button id="startPlayBtn" class="btn btn-pink play-cta">▶ PLAY START!</button>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: GAMEPLAY
+       ========================================================= -->
+  <section id="gameScreen" class="screen">
+    <header class="card game-hud">
+      <div class="hud-song-info">
+        <div class="hud-title-row">
+          <span id="hudDiffPill" class="hud-diff-pill" style="background:#eab308;">NORMAL</span>
+          <span id="hudSongName" class="hud-song-name">曲名</span>
+          <span id="hudBpm" style="font-size:0.74rem; font-weight:800; color:#64748b;">BPM 150</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-header">
+          <span>GROOVY GAUGE</span>
+          <span class="gauge-clear-label">★ CLEAR ZONE</span>
+        </div>
+        <div id="gaugeBars" class="gauge-bars"></div>
+      </div>
+
+      <div class="hud-right">
+        <div class="score-box">
+          <div class="score-label">SCORE</div>
+          <div id="hudScore" class="score-val">000,000</div>
+        </div>
+        <button id="pauseBtn" class="btn btn-gray btn-sm" title="ポーズ (ESC)">⏸</button>
+      </div>
+    </header>
+
+    <div class="game-stage">
+      <div class="playfield-card">
+        <div class="canvas-container" id="canvasContainer">
+          <canvas id="gameCanvas"></canvas>
+          <div id="countdownOverlay" class="countdown-overlay">
+            <div id="countdownText" class="countdown-text">3</div>
+          </div>
+        </div>
+        <div id="buttonDeck" class="button-deck"></div>
+      </div>
+
+      <aside class="card mascot-panel">
+        <div id="mascotBubble" class="mascot-bubble">いくよーっ！♪</div>
+
+        <div id="mascotWrap" class="mascot-svg-wrap">
+          <svg viewBox="0 0 160 160" width="146" height="146">
+            <line x1="80" y1="32" x2="80" y2="16" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="80,4 84,13 94,14 86,20 89,29 80,24 71,29 74,20 66,14 76,13" fill="#fde047" stroke="#f59e0b" stroke-width="2"/>
+            <path d="M 32 82 A 48 48 0 0 1 128 82" fill="none" stroke="#ff3b8d" stroke-width="10" stroke-linecap="round"/>
+            <rect x="18" y="68" width="18" height="34" rx="9" fill="#22d3ee" stroke="#0284c7" stroke-width="3"/>
+            <rect x="124" y="68" width="18" height="34" rx="9" fill="#22d3ee" stroke="#0284c7" stroke-width="3"/>
+            <circle cx="80" cy="88" r="48" fill="#fff7ed" stroke="#fb7185" stroke-width="4"/>
+            <ellipse cx="52" cy="96" rx="8" ry="5" fill="#fda4af" opacity="0.75"/>
+            <ellipse cx="108" cy="96" rx="8" ry="5" fill="#fda4af" opacity="0.75"/>
+            <g id="mascotFaceNormal">
+              <circle cx="62" cy="82" r="6.5" fill="#1e293b"/>
+              <circle cx="64" cy="80" r="2.2" fill="#fff"/>
+              <circle cx="98" cy="82" r="6.5" fill="#1e293b"/>
+              <circle cx="100" cy="80" r="2.2" fill="#fff"/>
+              <path d="M 70 96 Q 80 106 90 96" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <g id="mascotFaceFever" style="display:none;">
+              <path d="M 55 83 Q 62 74 69 83" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 91 83 Q 98 74 105 83" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+              <path d="M 67 94 Q 80 112 93 94 Z" fill="#ff3b8d"/>
+            </g>
+            <g id="mascotFaceBad" style="display:none;">
+              <line x1="57" y1="77" x2="67" y2="87" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="67" y1="77" x2="57" y2="87" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="93" y1="77" x2="103" y2="87" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="103" y1="77" x2="93" y2="87" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="80" cy="100" r="6" fill="none" stroke="#e11d48" stroke-width="3"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="live-stats">
+          <div class="stat-item"><span class="c-cool">COOL</span><span id="statCool">0</span></div>
+          <div class="stat-item"><span class="c-great">GREAT</span><span id="statGreat">0</span></div>
+          <div class="stat-item"><span class="c-good">GOOD</span><span id="statGood">0</span></div>
+          <div class="stat-item"><span class="c-bad">BAD</span><span id="statBad">0</span></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL: LOCAL MP3 / AUDIO LOADER
+       ========================================================= -->
+  <div id="localMp3Modal" class="modal-backdrop">
+    <div class="card modal-card">
+      <div class="modal-title">📂 手持ちのMP3・音声ファイルで遊ぶ</div>
+      <p style="font-size:0.82rem; color:#64748b; font-weight:700;">
+        PC内のMP3/WAV/OGGファイルを選ぶと、BPMに合わせて自動で譜面を生成して即プレイできます！
+      </p>
+
+      <div class="form-grid">
+        <div class="form-field full">
+          <label>1. 音声ファイルを選択 (MP3 / WAV / OGG)</label>
+          <input id="localAudioFile" type="file" accept="audio/*" class="text-input" />
+        </div>
+        <div class="form-field">
+          <label>2. 曲のBPM（テンポ）</label>
+          <div style="display:flex; gap:6px;">
+            <input id="localBpmInput" type="number" min="60" max="260" value="150" class="text-input" style="width:100%;" />
+            <button id="tapTempoBtn" type="button" class="btn btn-yellow btn-sm" style="flex-shrink:0;">TAP</button>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>3. 開始オフセット (秒)</label>
+          <input id="localStartOffset" type="number" step="0.05" min="0" max="10" value="0.0" class="text-input" />
+        </div>
+        <div class="form-field full">
+          <label>4. 難易度</label>
+          <select id="localDiffSelect" class="text-input">
+            <option value="easy">EASY（ゆったり4分打ち中心）</option>
+            <option value="normal" selected>NORMAL（8分音符＋適度な同時押し）</option>
+            <option value="hyper">HYPER（16分連打＋裏打ち＋高密度）</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="localMp3Msg" style="font-size:0.82rem; font-weight:800; color:#e11d48; min-height:20px; margin-bottom:10px;"></div>
+
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button id="startLocalMp3Btn" class="btn btn-pink">▶ この曲でスタート！</button>
+        <button id="closeLocalMp3Btn" class="btn btn-gray">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: KEY CONFIG
+       ========================================================= -->
+  <div id="keyConfigModal" class="modal-backdrop">
+    <div class="card modal-card">
+      <div class="modal-title">⌨️ 10キー配列カスタマイズ</div>
+      <p style="font-size:0.84rem; color:#64748b; font-weight:700; margin-bottom:12px;">
+        プリセットを選ぶか、変更したいボタンをクリックして割り当てたいキーを押してください。
+      </p>
+      <div class="preset-row">
+        <button class="btn btn-cyan btn-sm preset-btn" data-preset="0">対称2段 (Z S X D C V G B H N)</button>
+        <button class="btn btn-purple btn-sm preset-btn" data-preset="1">交互2段 (Z S X D C F V G B H)</button>
+        <button class="btn btn-yellow btn-sm preset-btn" data-preset="2">拡張2段 (Z S X D C V G B H J)</button>
+        <button class="btn btn-gray btn-sm preset-btn" data-preset="3">横1列 (A S D F G H J K L ;)</button>
+      </div>
+      <div id="keyConfigGrid" class="key-config-grid"></div>
+      <div id="keyConfigHint" style="font-size:0.82rem; font-weight:800; color:#db2777; min-height:22px; margin-bottom:10px;"></div>
+      <button id="closeKeyConfigBtn" class="btn btn-pink">決定して閉じる</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: PAUSE
+       ========================================================= -->
+  <div id="pauseModal" class="modal-backdrop">
+    <div class="card modal-card" style="max-width:380px;">
+      <div class="modal-title">⏸ PAUSE</div>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+        <button id="resumeBtn" class="btn btn-cyan">▶ 再開する (ESC)</button>
+        <button id="pauseRetryBtn" class="btn btn-yellow">🔄 最初からやり直す</button>
+        <button id="pauseMenuBtn" class="btn btn-gray">🏠 選曲画面へ戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: RESULT
+       ========================================================= -->
+  <div id="resultModal" class="modal-backdrop">
+    <div class="card modal-card">
+      <div id="resultBanner" class="result-banner clear">STAGE CLEAR!!</div>
+      <div id="resultSub" style="font-size:0.9rem; font-weight:800; color:#64748b;">曲名 / NORMAL</div>
+      <div id="resultBadges" style="margin-top:8px; display:flex; gap:8px; justify-content:center;"></div>
+
+      <div class="result-grade-row">
+        <div id="resultGrade" class="grade-circle">S</div>
+        <div style="text-align:left;">
+          <div style="font-size:0.78rem; font-weight:900; color:#64748b;">FINAL SCORE</div>
+          <div id="resultScore" style="font-size:2.1rem; font-weight:900; color:#0f172a; line-height:1.1;">000,000</div>
+          <div id="resultMaxCombo" style="font-size:0.9rem; font-weight:800; color:#db2777; margin-top:4px;">MAX COMBO: 0</div>
+        </div>
+      </div>
+
+      <div class="result-stats-grid">
+        <div class="res-stat-box"><div class="res-stat-label c-cool">COOL</div><div id="resCool" class="res-stat-num">0</div></div>
+        <div class="res-stat-box"><div class="res-stat-label c-great">GREAT</div><div id="resGreat" class="res-stat-num">0</div></div>
+        <div class="res-stat-box"><div class="res-stat-label c-good">GOOD</div><div id="resGood" class="res-stat-num">0</div></div>
+        <div class="res-stat-box"><div class="res-stat-label c-bad">BAD</div><div id="resBad" class="res-stat-num">0</div></div>
+      </div>
+
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button id="resultRetryBtn" class="btn btn-pink">🔄 もういちど遊ぶ</button>
+        <button id="resultMenuBtn" class="btn btn-cyan">🎵 選曲へ戻る</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     ★ 10曲プレイリスト設定（曲名・BPM・MP3ファイル名をここで自由に編集できます）
+     GitHubに「songs」フォルダを作り、song01.mp3 〜 song10.mp3 を置くと
+     自動的にそのMP3音声を読み込んで再生します！
+     （MP3がまだ置かれていない曲は、自動で内蔵シンセ音源が鳴ります）
+     ========================================================= */
+  const SONGS = [
+    {
+      id: 'song01',
+      title: '最高の自分を見せてやれ',
+      genre: 'SKA PUNK',
+      genreColor: '#ff477e',
+      bpm: 150,
+      bpmDisplay: '150',
+      audioFile: 'songs/song01.mp3',
+      startOffset: 0.0,
+      synthStyle: 'ska',
+      seed: 101
+    },
+    {
+      id: 'song02',
+      title: '英雄を呼べ',
+      genre: 'SKA PUNK',
+      genreColor: '#ff7043',
+      bpm: 170,
+      bpmDisplay: '170',
+      audioFile: 'songs/song02.mp3',
+      startOffset: 0.0,
+      synthStyle: 'ska',
+      seed: 202
+    },
+    {
+      id: 'song03',
+      title: '青空の向こうへ',
+      genre: 'J-ROCK',
+      genreColor: '#29b6f6',
+      bpm: 170,
+      bpmDisplay: '170',
+      audioFile: 'songs/song03.mp3',
+      startOffset: 0.0,
+      synthStyle: 'rock',
+      seed: 303
+    },
+    {
+      id: 'song04',
+      title: '午後のテラス席',
+      genre: 'SHIBUYA-KEI',
+      genreColor: '#ab47bc',
+      bpm: 125,
+      bpmDisplay: '125',
+      audioFile: 'songs/song04.mp3',
+      startOffset: 0.0,
+      synthStyle: 'jazz',
+      seed: 404
+    },
+    {
+      id: 'song05',
+      title: 'ピクセルが踊る場所',
+      genre: 'CHIPTUNE POP',
+      genreColor: '#ec407a',
+      bpm: 165,
+      bpmDisplay: '165',
+      audioFile: 'songs/song05.mp3',
+      startOffset: 0.0,
+      synthStyle: 'chiptune',
+      seed: 505
+    },
+    {
+      id: 'song06',
+      title: '限界を突き抜けて',
+      genre: 'EUROBEAT',
+      genreColor: '#00bcd4',
+      bpm: 150,
+      bpmDisplay: '150',
+      audioFile: 'songs/song06.mp3',
+      startOffset: 0.0,
+      synthStyle: 'euro',
+      seed: 606
+    },
+    {
+      id: 'song07',
+      title: '燃え上がれ夜を裂いて',
+      genre: 'WAGAKKI ROCK',
+      genreColor: '#e53935',
+      bpm: 150,
+      bpmDisplay: '150',
+      audioFile: 'songs/song07.mp3',
+      startOffset: 0.0,
+      synthStyle: 'rock',
+      seed: 707
+    },
+    {
+      id: 'song08',
+      title: '最果ての空',
+      genre: 'J-CORE',
+      genreColor: '#3949ab',
+      bpm: 150,
+      bpmDisplay: '150',
+      audioFile: 'songs/song08.mp3',
+      startOffset: 0.0,
+      synthStyle: 'euro',
+      seed: 808
+    },
+    {
+      id: 'song09',
+      title: '夢の先へ行こう',
+      genre: 'J-POP / EURODANCE',
+      genreColor: '#26a69a',
+      bpm: 142,
+      bpmDisplay: '135-150',
+      audioFile: 'songs/song09.mp3',
+      startOffset: 0.0,
+      synthStyle: 'euro',
+      seed: 909
+    },
+    {
+      id: 'song10',
+      title: '今日というこの奇跡',
+      genre: 'J-POP',
+      genreColor: '#ffa726',
+      bpm: 150,
+      bpmDisplay: '150',
+      audioFile: 'songs/song10.mp3',
+      startOffset: 0.0,
+      synthStyle: 'rock',
+      seed: 1010
+    }
+  ];
+
+  /* =========================================================
+     2. 10-KEY SYMMETRICAL CONFIGURATION
+     ========================================================= */
+  const LANE_COUNT = 10;
+  const LANE_COLORS = [
+    { name: 'white',  fill: '#f8fafc', dark: '#cbd5e1', glow: '#ffffff', row: 2 },
+    { name: 'yellow', fill: '#fde047', dark: '#eab308', glow: '#fef08a', row: 1 },
+    { name: 'green',  fill: '#4ade80', dark: '#16a34a', glow: '#86efac', row: 2 },
+    { name: 'blue',   fill: '#38bdf8', dark: '#0284c7', glow: '#7dd3fc', row: 1 },
+    { name: 'red',    fill: '#fb7185', dark: '#e11d48', glow: '#fda4af', row: 2 },
+    { name: 'red',    fill: '#fb7185', dark: '#e11d48', glow: '#fda4af', row: 2 },
+    { name: 'blue',   fill: '#38bdf8', dark: '#0284c7', glow: '#7dd3fc', row: 1 },
+    { name: 'green',  fill: '#4ade80', dark: '#16a34a', glow: '#86efac', row: 2 },
+    { name: 'yellow', fill: '#fde047', dark: '#eab308', glow: '#fef08a', row: 1 },
+    { name: 'white',  fill: '#f8fafc', dark: '#cbd5e1', glow: '#ffffff', row: 2 }
+  ];
+
+  const KEY_PRESETS = [
+    ['z', 's', 'x', 'd', 'c', 'v', 'g', 'b', 'h', 'n'], // 対称2段10キー
+    ['z', 's', 'x', 'd', 'c', 'f', 'v', 'g', 'b', 'h'], // 交互2段10キー
+    ['z', 's', 'x', 'd', 'c', 'v', 'g', 'b', 'h', 'j'], // 拡張2段10キー
+    ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';']  // 横1列10キー
+  ];
+
+  const STORAGE_KEY_SETTINGS = 'popn10_mp3_settings_v1';
+  const STORAGE_KEY_SCORES = 'popn10_mp3_scores_v1';
+
+  const WIN_COOL  = 0.045;
+  const WIN_GREAT = 0.085;
+  const WIN_GOOD  = 0.130;
+  const WIN_BAD   = 0.170;
+
+  let settings = {
+    keys: [...KEY_PRESETS[0]],
+    hiSpeed: 2.0,
+    offsetMs: 0,
+    volume: 0.80,
+    hitSound: true
+  };
+
+  let savedScores = {};
+
+  function loadStorage() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+      if (s && Array.isArray(s.keys) && s.keys.length === 10) settings = { ...settings, ...s };
+      const sc = JSON.parse(localStorage.getItem(STORAGE_KEY_SCORES));
+      if (sc && typeof sc === 'object') savedScores = sc;
+    } catch (e) {}
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+  }
+
+  function saveScores() {
+    try { localStorage.setItem(STORAGE_KEY_SCORES, JSON.stringify(savedScores)); } catch (e) {}
+  }
+
+  loadStorage();
+
+  /* =========================================================
+     3. MP3 DETECTION CACHE & DETERMINISTIC BPM CHART GENERATOR
+     ========================================================= */
+  // Cache status of each song's MP3 file: { available: bool, duration: number }
+  const mp3StatusMap = {};
+
+  async function probeMp3File(song) {
+    if (!song.audioFile) {
+      mp3StatusMap[song.id] = { available: false, duration: 30 };
+      return mp3StatusMap[song.id];
+    }
+
+    // Fast HEAD check first to detect presence immediately on GitHub Pages
+    try {
+      const res = await fetch(song.audioFile, { method: 'HEAD' });
+      if (!res.ok) {
+        mp3StatusMap[song.id] = { available: false, duration: 30 };
+        return mp3StatusMap[song.id];
+      }
+    } catch (e) {
+      // Fallback to Audio metadata check if HEAD is blocked
+    }
+
+    return new Promise((resolve) => {
+      const audio = new Audio();
+      audio.preload = 'metadata';
+      let done = false;
+      const finish = (ok, dur) => {
+        if (done) return;
+        done = true;
+        mp3StatusMap[song.id] = { available: ok, duration: dur || 30 };
+        resolve(mp3StatusMap[song.id]);
+      };
+      audio.onloadedmetadata = () => {
+        const d = (isFinite(audio.duration) && audio.duration > 1) ? audio.duration : 30;
+        finish(true, d);
+      };
+      audio.onerror = () => finish(false, 30);
+      setTimeout(() => finish(false, 30), 2500);
+      audio.src = song.audioFile;
+    });
+  }
+
+  // Deterministic PRNG so each song always produces the exact same memorable chart
+  function createRng(seed) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return () => {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+
+  /**
+   * Generates a BPM-synced 10-lane rhythm chart for any song duration (MP3 or Synth)
+   */
+  function generateBpmChart(song, difficulty, totalDurationSec) {
+    const rng = createRng(song.seed + (difficulty === 'easy' ? 11 : (difficulty === 'normal' ? 22 : 33)));
+    const beatDur = 60 / song.bpm;
+    const stepDur = beatDur / 4; // 16th-note duration in seconds
+    // Start at beat 4 (or after user startOffset) and end ~2.0s before track finishes
+    const startSec = Math.max(beatDur * 4, (song.startOffset || 0) + beatDur * 4);
+    const endSec = Math.max(startSec + 4, totalDurationSec - 2.0);
+    const totalSteps = Math.floor((endSec - startSec) / stepDur);
+
+    const notes = [];
+    let lastLane = 4;
+    let lastStep = -10;
+
+    const isSka = song.synthStyle === 'ska';
+    const isEuro = song.synthStyle === 'euro';
+
+    for (let step = 0; step <= totalSteps; step++) {
+      const stepInBar = step % 16; // 0..15
+      const bar = Math.floor(step / 16);
+      const time = startSec + step * stepDur;
+
+      let placeNote = false;
+      let addChord = false;
+      let addTriple = false;
+
+      if (difficulty === 'easy') {
+        if (stepInBar % 4 === 0) {
+          placeNote = true;
+        } else if (isSka && stepInBar % 4 === 2 && rng() < 0.25) {
+          placeNote = true;
+        }
+      } else if (difficulty === 'normal') {
+        if (stepInBar % 4 === 0) {
+          placeNote = true;
+          if (bar % 2 === 0 && stepInBar === 0) addChord = true;
+        } else if (stepInBar % 2 === 0) {
+          placeNote = rng() < (isSka || isEuro ? 0.78 : 0.65);
+        }
+      } else {
+        // HYPER: Dense 8th/16th runs, ska/euro upbeats, 2-3 note chords
+        if (stepInBar % 2 === 0) {
+          placeNote = true;
+          if (stepInBar === 0 || ((isSka || isEuro) && (stepInBar === 6 || stepInBar === 14))) {
+            addChord = true;
+            if (bar % 4 === 0 && stepInBar === 0) addTriple = true;
+          }
+        } else {
+          const fillProb = (bar % 4 === 3 && stepInBar >= 8) ? 0.55 : 0.24;
+          if (step - lastStep >= 1 && rng() < fillProb) {
+            placeNote = true;
+          }
+        }
+      }
+
+      if (!placeNote) continue;
+
+      let delta = Math.floor(rng() * 5) - 2; // -2..+2
+      if (delta === 0 && step - lastStep <= 2) delta = rng() < 0.5 ? 1 : -1;
+      let lane = (lastLane + delta + LANE_COUNT) % LANE_COUNT;
+
+      notes.push({ time, lane, hit: false, missed: false });
+
+      if (addChord) {
+        const chordLane = (lane + (rng() < 0.5 ? 4 : 6)) % LANE_COUNT;
+        if (chordLane !== lane) {
+          notes.push({ time, lane: chordLane, hit: false, missed: false });
+          if (addTriple) {
+            const thirdLane = (lane + 2) % LANE_COUNT;
+            if (thirdLane !== lane && thirdLane !== chordLane) {
+              notes.push({ time, lane: thirdLane, hit: false, missed: false });
+            }
+          }
+        }
+      }
+
+      lastLane = lane;
+      lastStep = step;
+    }
+
+    return notes.sort((a, b) => a.time - b.time || a.lane - b.lane);
+  }
+
+  /* =========================================================
+     4. WEB AUDIO FALLBACK SYNTHESIZER (WHEN MP3 IS NOT PRESENT)
+     ========================================================= */
+  let audioCtx = null;
+  let masterGain = null;
+  let compressor = null;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -14;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 6;
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = settings.volume;
+      compressor.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    masterGain.gain.setValueAtTime(settings.volume, audioCtx.currentTime);
+  }
+
+  function midiToFreq(m) {
+    return 440 * Math.pow(2, (m - 69) / 12);
+  }
+
+  function buildProceduralSynthEvents(song, durationSec) {
+    const stepDur = 60 / song.bpm / 4;
+    const totalBars = Math.max(16, Math.floor((durationSec - 1) / (stepDur * 16)));
+    const events = [];
+    const chords = [
+      [60, 64, 67], // C
+      [67, 71, 74], // G
+      [69, 72, 76], // Am
+      [65, 69, 72]  // F
+    ];
+    const scale = [72, 74, 76, 79, 81, 84, 86, 88];
+    const rng = createRng(song.seed);
+
+    for (let bar = 0; bar < totalBars; bar++) {
+      const base = bar * 16;
+      const chord = chords[bar % 4];
+      const root = chord[0] - 24;
+
+      for (let s = 0; s < 16; s += 2) {
+        if (s % 4 === 0) events.push({ step: base + s, type: 'kick' });
+        if (s === 4 || s === 12) events.push({ step: base + s, type: 'snare' });
+        if (song.synthStyle === 'ska' && s % 4 === 2) {
+          // Ska upbeat brass/guitar chop!
+          events.push({ step: base + s, type: 'arp', midi: chord[0] + 12, dur: 1.4 });
+          events.push({ step: base + s, type: 'arp', midi: chord[2] + 12, dur: 1.4 });
+        } else if (s % 2 === 0) {
+          events.push({ step: base + s, type: 'hat' });
+        }
+      }
+
+      // Walking / bouncy bass
+      for (let s = 0; s < 16; s += 4) {
+        events.push({ step: base + s, type: 'bass', midi: root, dur: 2 });
+        events.push({ step: base + s + 2, type: 'bass', midi: root + 7, dur: 2 });
+      }
+
+      // Catchy lead melody
+      for (let s = 0; s < 16; s += 2) {
+        if (rng() < 0.65) {
+          const midi = scale[Math.floor(rng() * scale.length)];
+          events.push({ step: base + s, type: 'mel', midi, dur: 2 });
+        }
+      }
+    }
+    return events;
+  }
+
+  function playSynthNote(ev, when, stepDur, style) {
+    if (!audioCtx) return;
+    if (ev.type === 'kick') {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, when);
+      osc.frequency.exponentialRampToValueAtTime(42, when + 0.11);
+      g.gain.setValueAtTime(0.5, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + 0.14);
+      osc.connect(g); g.connect(compressor);
+      osc.start(when); osc.stop(when + 0.15);
+      return;
+    }
+    if (ev.type === 'snare' || ev.type === 'hat') {
+      const dur = ev.type === 'snare' ? 0.1 : 0.04;
+      const bufSize = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = ev.type === 'snare' ? 1200 : 6500;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(ev.type === 'snare' ? 0.25 : 0.10, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + dur);
+      noise.connect(filter); filter.connect(g); g.connect(compressor);
+      noise.start(when);
+      return;
+    }
+
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const durSec = Math.max(0.06, (ev.dur || 2) * stepDur * 0.9);
+    osc.frequency.setValueAtTime(midiToFreq(ev.midi), when);
+
+    if (ev.type === 'mel') {
+      osc.type = style === 'chiptune' ? 'square' : 'sawtooth';
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 3400;
+      g.gain.setValueAtTime(0.16, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + durSec);
+      osc.connect(filter); filter.connect(g);
+    } else if (ev.type === 'bass') {
+      osc.type = 'triangle';
+      g.gain.setValueAtTime(0.24, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + durSec);
+      osc.connect(g);
+    } else {
+      osc.type = 'sawtooth';
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1800;
+      g.gain.setValueAtTime(0.12, when);
+      g.gain.exponentialRampToValueAtTime(0.001, when + durSec);
+      osc.connect(filter); filter.connect(g);
+    }
+    g.connect(compressor);
+    osc.start(when); osc.stop(when + durSec + 0.02);
+  }
+
+  function playHitFeedback() {
+    if (!settings.hitSound || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(920, now);
+    osc.frequency.exponentialRampToValueAtTime(460, now + 0.035);
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+    osc.connect(g); g.connect(compressor);
+    osc.start(now); osc.stop(now + 0.045);
+  }
+
+  /* =========================================================
+     5. SONG SELECT UI & LOCAL MP3 LOADER
+     ========================================================= */
+  let selectedSongId = SONGS[0].id;
+  let selectedDiff = 'normal';
+  let customLocalSong = null; // Holds user-loaded local MP3 object
+
+  const menuScreen = document.getElementById('menuScreen');
+  const gameScreen = document.getElementById('gameScreen');
+  const songListEl = document.getElementById('songList');
+  const miniKeyGuideEl = document.getElementById('miniKeyGuide');
+  const buttonDeckEl = document.getElementById('buttonDeck');
+  const gaugeBarsEl = document.getElementById('gaugeBars');
+
+  function formatKeyLabel(k) {
+    return k.length === 1 ? k.toUpperCase() : k;
+  }
+
+  function renderMiniKeyGuide() {
+    miniKeyGuideEl.innerHTML = '';
+    for (let i = 0; i < LANE_COUNT; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'key-dot';
+      dot.style.gridColumn = i + 1;
+      dot.style.gridRow = LANE_COLORS[i].row;
+      dot.style.background = LANE_COLORS[i].fill;
+      dot.textContent = formatKeyLabel(settings.keys[i]);
+      miniKeyGuideEl.appendChild(dot);
+    }
+  }
+
+  function renderSongList() {
+    songListEl.innerHTML = '';
+    SONGS.forEach((song, idx) => {
+      const st = mp3StatusMap[song.id];
+      const isMp3 = st && st.available;
+      const card = document.createElement('div');
+      card.className = 'card song-card' + (song.id === selectedSongId ? ' selected' : '');
+      card.onclick = () => {
+        selectedSongId = song.id;
+        renderSongList();
+        updateSidePreview();
+      };
+
+      const diffHtml = ['easy', 'normal', 'hyper'].map(d => {
+        const key = `${song.id}_${d}`;
+        const rec = savedScores[key];
+        const badge = rec ? (rec.fc ? `<span class="clear-badge fc">FC</span>` : (rec.clear ? `<span class="clear-badge">CLEAR</span>` : '')) : '';
+        const isActive = (song.id === selectedSongId && selectedDiff === d) ? 'active' : '';
+        return `<button class="diff-tab ${d} ${isActive}" data-song="${song.id}" data-diff="${d}">
+          <span>${d.toUpperCase()}</span>${badge}
+        </button>`;
+      }).join('');
+
+      const sourceBadge = isMp3
+        ? `<span class="source-badge mp3">🎵 MP3音源</span>`
+        : `<span class="source-badge synth">🎹 シンセデモ</span>`;
+
+      const bpmText = song.bpmDisplay || String(song.bpm);
+
+      card.innerHTML = `
+        <div class="song-card-top">
+          <div>
+            <div class="song-tags">
+              <span class="song-num">No.${String(idx + 1).padStart(2, '0')}</span>
+              <span class="song-genre" style="background:${song.genreColor}">${song.genre}</span>
+              ${sourceBadge}
+            </div>
+            <div class="song-title">${song.title}</div>
+          </div>
+          <div class="song-meta">
+            <div>BPM ${bpmText}</div>
+            <div style="font-size:0.7rem; color:#94a3b8;">${song.audioFile}</div>
+          </div>
+        </div>
+        <div class="diff-tabs">${diffHtml}</div>
+      `;
+
+      card.querySelectorAll('.diff-tab').forEach(btn => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          selectedSongId = btn.dataset.song;
+          selectedDiff = btn.dataset.diff;
+          renderSongList();
+          updateSidePreview();
+        };
+      });
+
+      songListEl.appendChild(card);
+    });
+    updateSidePreview();
+  }
+
+  function updateSidePreview() {
+    const song = SONGS.find(s => s.id === selectedSongId);
+    const st = mp3StatusMap[song.id] || { available: false, duration: 30 };
+    const notes = generateBpmChart(song, selectedDiff, st.duration);
+    const rec = savedScores[`${song.id}_${selectedDiff}`];
+    const bpmText = song.bpmDisplay || String(song.bpm);
+
+    document.getElementById('sideSongTitle').textContent = song.title;
+    document.getElementById('sideDiffInfo').textContent = `${selectedDiff.toUpperCase()} / BPM ${bpmText} / ${notes.length} ノーツ`;
+    document.getElementById('sideBestScore').textContent = rec
+      ? `ハイスコア: ${rec.score.toLocaleString()} (${rec.grade})`
+      : 'ハイスコア: 未プレイ';
+
+    const statusBox = document.getElementById('sideAudioStatus');
+    if (st.available) {
+      statusBox.className = 'audio-status-box mp3';
+      statusBox.innerHTML = `🎵 <b>MP3音源モード</b> (${Math.round(st.duration)}秒)<br>${song.audioFile} を再生します！`;
+    } else {
+      statusBox.className = 'audio-status-box synth';
+      statusBox.innerHTML = `🎹 <b>内蔵シンセモード</b><br>GitHubに <code>${song.audioFile}</code> を置くと自動で歌入りMP3再生に切り替わります！`;
+    }
+  }
+
+  function initGaugeBars() {
+    gaugeBarsEl.innerHTML = '';
+    for (let i = 0; i < 24; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'gauge-seg';
+      gaugeBarsEl.appendChild(seg);
+    }
+  }
+
+  function updateGaugeUI(val) {
+    const filled = Math.round((val / 100) * 24);
+    const segs = gaugeBarsEl.children;
+    for (let i = 0; i < 24; i++) {
+      const isClearZone = i >= 16;
+      segs[i].className = 'gauge-seg' + (i < filled ? (isClearZone ? ' on clear' : ' on normal') : '');
+    }
+  }
+
+  function renderArcadeDeck() {
+    buttonDeckEl.innerHTML = '';
+    for (let i = 0; i < LANE_COUNT; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'arcade-btn';
+      btn.id = `arcadeBtn_${i}`;
+      btn.style.gridColumn = i + 1;
+      btn.style.gridRow = LANE_COLORS[i].row;
+      btn.style.background = `radial-gradient(circle at 35% 30%, #ffffff 0%, ${LANE_COLORS[i].fill} 45%, ${LANE_COLORS[i].dark} 100%)`;
+      btn.style.setProperty('--btn-glow', LANE_COLORS[i].glow);
+      btn.textContent = formatKeyLabel(settings.keys[i]);
+
+      const onDown = (e) => { e.preventDefault(); handleLanePress(i); };
+      const onUp = (e) => { e.preventDefault(); handleLaneRelease(i); };
+      btn.addEventListener('mousedown', onDown);
+      btn.addEventListener('mouseup', onUp);
+      btn.addEventListener('mouseleave', () => handleLaneRelease(i));
+      btn.addEventListener('touchstart', onDown, { passive: false });
+      btn.addEventListener('touchend', onUp, { passive: false });
+
+      buttonDeckEl.appendChild(btn);
+    }
+  }
+
+  /* =========================================================
+     6. GAMEPLAY ENGINE (HTML5 MP3 AUDIO + WEB AUDIO SYNC)
+     ========================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasContainer = document.getElementById('canvasContainer');
+
+  let game = null;
+  let rafId = null;
+
+  function resizeCanvas() {
+    const rect = canvasContainer.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeCanvas);
+
+  async function launchGameWithSong(songObj, difficulty, customAudioUrl = null) {
+    ensureAudio();
+
+    menuScreen.classList.remove('active');
+    gameScreen.classList.add('active');
+    document.getElementById('resultModal').classList.remove('active');
+    document.getElementById('pauseModal').classList.remove('active');
+
+    renderArcadeDeck();
+    resizeCanvas();
+
+    const bpmText = songObj.bpmDisplay || String(songObj.bpm);
+    document.getElementById('hudSongName').textContent = songObj.title;
+    document.getElementById('hudBpm').textContent = `BPM ${bpmText}`;
+    const diffPill = document.getElementById('hudDiffPill');
+    diffPill.textContent = difficulty.toUpperCase();
+    diffPill.style.background = difficulty === 'easy' ? '#22c55e' : (difficulty === 'normal' ? '#eab308' : '#f43f5e');
+
+    let audioEl = null;
+    let duration = 30;
+    let useMp3 = false;
+
+    const targetUrl = customAudioUrl || (mp3StatusMap[songObj.id]?.available ? songObj.audioFile : null);
+
+    if (targetUrl) {
+      audioEl = new Audio();
+      audioEl.src = targetUrl;
+      audioEl.volume = settings.volume;
+      audioEl.preload = 'auto';
+
+      await new Promise((resolve) => {
+        audioEl.onloadedmetadata = () => {
+          duration = (isFinite(audioEl.duration) && audioEl.duration > 1) ? audioEl.duration : 30;
+          useMp3 = true;
+          resolve();
+        };
+        audioEl.onerror = () => {
+          useMp3 = false;
+          resolve();
+        };
+        setTimeout(() => resolve(), 2500);
+      });
+    }
+
+    const notes = generateBpmChart(songObj, difficulty, duration);
+    const synthEvents = useMp3 ? [] : buildProceduralSynthEvents(songObj, duration);
+
+    const countdownSec = 2.4;
+    const now = audioCtx.currentTime;
+
+    game = {
+      song: songObj,
+      difficulty,
+      customAudioUrl,
+      useMp3,
+      audioEl,
+      audioStarted: false,
+      notes,
+      synthEvents,
+      nextSynthIdx: 0,
+      duration,
+      stepDur: 60 / songObj.bpm / 4,
+      songStartTime: now + countdownSec,
+      paused: false,
+      pausedAt: 0,
+      finished: false,
+
+      totalNotes: notes.length,
+      weightedHits: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      gauge: 30,
+      counts: { cool: 0, great: 0, good: 0, bad: 0 },
+
+      lanePressed: new Array(LANE_COUNT).fill(false),
+      laneFlash: new Array(LANE_COUNT).fill(0),
+      particles: [],
+      judgePopup: null,
+      mascotBadTimer: 0
+    };
+
+    updateScoreUI();
+    updateGaugeUI(game.gauge);
+    updateMascotUI('normal', useMp3 ? 'MP3スタートっ！♪' : 'いくよーっ！♪');
+
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function updateScoreUI() {
+    if (!game) return;
+    game.score = game.totalNotes > 0 ? Math.round((game.weightedHits / game.totalNotes) * 100000) : 0;
+    document.getElementById('hudScore').textContent = String(game.score).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    document.getElementById('statCool').textContent = game.counts.cool;
+    document.getElementById('statGreat').textContent = game.counts.great;
+    document.getElementById('statGood').textContent = game.counts.good;
+    document.getElementById('statBad').textContent = game.counts.bad;
+  }
+
+  function updateMascotUI(mood, text) {
+    document.getElementById('mascotFaceNormal').style.display = mood === 'normal' ? '' : 'none';
+    document.getElementById('mascotFaceFever').style.display = mood === 'fever' ? '' : 'none';
+    document.getElementById('mascotFaceBad').style.display = mood === 'bad' ? '' : 'none';
+    if (text) document.getElementById('mascotBubble').textContent = text;
+  }
+
+  function spawnParticles(x, y, color) {
+    for (let i = 0; i < 12; i++) {
+      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
+      const spd = 2.2 + Math.random() * 3.8;
+      game.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        life: 1.0,
+        color,
+        size: 3 + Math.random() * 4
+      });
+    }
+  }
+
+  function applyJudgment(type, diffSec, lane) {
+    if (type === 'cool') {
+      game.counts.cool++;
+      game.weightedHits += 1.0;
+      game.combo++;
+      game.gauge = Math.min(100, game.gauge + 2.3);
+      game.judgePopup = { text: 'COOL!!', color: '#38bdf8', sub: '', time: performance.now() };
+    } else if (type === 'great') {
+      game.counts.great++;
+      game.weightedHits += 0.7;
+      game.combo++;
+      game.gauge = Math.min(100, game.gauge + 1.4);
+      game.judgePopup = { text: 'GREAT!', color: '#facc15', sub: diffSec < 0 ? 'FAST' : 'SLOW', time: performance.now() };
+    } else if (type === 'good') {
+      game.counts.good++;
+      game.weightedHits += 0.35;
+      game.combo++;
+      game.gauge = Math.min(100, game.gauge + 0.5);
+      game.judgePopup = { text: 'GOOD', color: '#4ade80', sub: diffSec < 0 ? 'FAST' : 'SLOW', time: performance.now() };
+    } else {
+      game.counts.bad++;
+      game.combo = 0;
+      game.gauge = Math.max(0, game.gauge - 5.2);
+      game.judgePopup = { text: 'BAD...', color: '#fb7185', sub: diffSec ? (diffSec < 0 ? 'FAST' : 'SLOW') : 'MISS', time: performance.now() };
+      game.mascotBadTimer = 0.7;
+      updateMascotUI('bad', 'あっ！ドンマイ！');
+    }
+
+    if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+
+    if (type !== 'bad') {
+      const w = canvasContainer.clientWidth;
+      const h = canvasContainer.clientHeight;
+      const laneW = w / LANE_COUNT;
+      spawnParticles((lane + 0.5) * laneW, h - 34, LANE_COLORS[lane].fill);
+
+      if (game.combo >= 20 && game.mascotBadTimer <= 0) {
+        updateMascotUI('fever', `FEVER! ${game.combo}コンボ★`);
+      } else if (game.combo >= 5 && game.mascotBadTimer <= 0) {
+        updateMascotUI('normal', 'いい調子だよ〜♪');
+      }
+    }
+
+    updateScoreUI();
+    updateGaugeUI(game.gauge);
+  }
+
+  function getCurrentSongTime() {
+    let rawTime = audioCtx.currentTime - game.songStartTime;
+    // If MP3 is actively playing, lock tightly to HTML5 Audio clock!
+    if (game.useMp3 && game.audioEl && game.audioStarted && !game.audioEl.paused) {
+      rawTime = game.audioEl.currentTime;
+    }
+    return rawTime - (settings.offsetMs / 1000);
+  }
+
+  function handleLanePress(lane) {
+    if (!game || game.paused || game.finished) return;
+    if (game.lanePressed[lane]) return;
+
+    game.lanePressed[lane] = true;
+    game.laneFlash[lane] = 1.0;
+    const btn = document.getElementById(`arcadeBtn_${lane}`);
+    if (btn) btn.classList.add('pressed');
+
+    playHitFeedback();
+
+    const songTime = getCurrentSongTime();
+    let bestNote = null;
+    let bestAbs = Infinity;
+    let bestDiff = 0;
+
+    for (let i = 0; i < game.notes.length; i++) {
+      const n = game.notes[i];
+      if (n.hit || n.missed || n.lane !== lane) continue;
+      const diff = songTime - n.time;
+      const abs = Math.abs(diff);
+      if (abs < bestAbs) {
+        bestAbs = abs;
+        bestDiff = diff;
+        bestNote = n;
+      }
+      if (n.time > songTime + WIN_BAD) break;
+    }
+
+    if (bestNote && bestAbs <= WIN_BAD) {
+      bestNote.hit = true;
+      if (bestAbs <= WIN_COOL) applyJudgment('cool', bestDiff, lane);
+      else if (bestAbs <= WIN_GREAT) applyJudgment('great', bestDiff, lane);
+      else if (bestAbs <= WIN_GOOD) applyJudgment('good', bestDiff, lane);
+      else applyJudgment('bad', bestDiff, lane);
+    }
+  }
+
+  function handleLaneRelease(lane) {
+    if (!game) return;
+    game.lanePressed[lane] = false;
+    const btn = document.getElementById(`arcadeBtn_${lane}`);
+    if (btn) btn.classList.remove('pressed');
+  }
+
+  function scheduleSynthAudio() {
+    if (game.useMp3) return;
+    const lookahead = 0.14;
+    const now = audioCtx.currentTime;
+    while (game.nextSynthIdx < game.synthEvents.length) {
+      const ev = game.synthEvents[game.nextSynthIdx];
+      const when = game.songStartTime + ev.step * game.stepDur;
+      if (when > now + lookahead) break;
+      if (when >= now - 0.05) {
+        playSynthNote(ev, Math.max(now, when), game.stepDur, game.song.synthStyle);
+      }
+      game.nextSynthIdx++;
+    }
+  }
+
+  function gameLoop() {
+    if (!game || game.paused || game.finished) return;
+
+    const now = audioCtx.currentTime;
+    const preTime = now - game.songStartTime;
+
+    // Countdown overlay
+    const cdOverlay = document.getElementById('countdownOverlay');
+    const cdText = document.getElementById('countdownText');
+    if (preTime < 0) {
+      cdOverlay.classList.add('active');
+      const secLeft = Math.ceil(-preTime);
+      const label = secLeft <= 0 ? 'GO!!' : String(secLeft);
+      if (cdText.textContent !== label) cdText.textContent = label;
+    } else {
+      cdOverlay.classList.remove('active');
+      // Start MP3 exactly at 0.0s
+      if (game.useMp3 && game.audioEl && !game.audioStarted) {
+        game.audioStarted = true;
+        game.audioEl.currentTime = 0;
+        game.audioEl.play().catch(() => {});
+      }
+    }
+
+    scheduleSynthAudio();
+
+    const songTime = getCurrentSongTime();
+
+    // Check missed notes
+    for (let i = 0; i < game.notes.length; i++) {
+      const n = game.notes[i];
+      if (!n.hit && !n.missed && songTime - n.time > WIN_GOOD) {
+        n.missed = true;
+        applyJudgment('bad', 0, n.lane);
+      }
+    }
+
+    // Progress bar
+    const rawElapsed = Math.max(0, songTime + (settings.offsetMs / 1000));
+    const pct = Math.max(0, Math.min(100, (rawElapsed / game.duration) * 100));
+    document.getElementById('progressFill').style.width = `${pct}%`;
+
+    // Mascot BPM bounce
+    if (preTime >= 0) {
+      const beatPhase = (rawElapsed * (game.song.bpm / 60)) % 1;
+      const bounce = Math.abs(Math.sin(beatPhase * Math.PI)) * -10;
+      document.getElementById('mascotWrap').style.transform = `translateY(${bounce}px)`;
+    }
+    if (game.mascotBadTimer > 0) {
+      game.mascotBadTimer -= 0.016;
+      if (game.mascotBadTimer <= 0) {
+        updateMascotUI(game.combo >= 20 ? 'fever' : 'normal', game.combo >= 20 ? `FEVER! ${game.combo}コンボ★` : 'ファイトっ！♪');
+      }
+    }
+
+    drawPlayfield(songTime);
+
+    // Finish condition
+    const mp3Ended = game.useMp3 && game.audioEl && game.audioEl.ended;
+    if (mp3Ended || rawElapsed >= game.duration + 0.4) {
+      finishGame();
+      return;
+    }
+
+    rafId = requestAnimationFrame(gameLoop);
+  }
+
+  function drawPlayfield(songTime) {
+    const w = canvasContainer.clientWidth;
+    const h = canvasContainer.clientHeight;
+    const laneW = w / LANE_COUNT;
+    const judgeY = h - 34;
+
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < LANE_COUNT; i++) {
+      const x = i * laneW;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.012)';
+      ctx.fillRect(x, 0, laneW, h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+
+      if (game.lanePressed[i] || game.laneFlash[i] > 0.02) {
+        const alpha = game.lanePressed[i] ? 0.34 : game.laneFlash[i] * 0.28;
+        const grad = ctx.createLinearGradient(0, judgeY, 0, 0);
+        grad.addColorStop(0, LANE_COLORS[i].glow);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = grad;
+        ctx.fillRect(x + 1, 0, laneW - 2, judgeY);
+        ctx.restore();
+        game.laneFlash[i] *= 0.85;
+      }
+    }
+
+    const pxPerSec = 260 * settings.hiSpeed;
+
+    // Beat lines
+    const beatDur = 60 / game.song.bpm;
+    const firstBeat = Math.max(0, Math.floor((songTime - 0.5) / beatDur));
+    const lastBeat = Math.ceil((songTime + h / pxPerSec + 0.5) / beatDur);
+    for (let b = firstBeat; b <= lastBeat; b++) {
+      const bt = b * beatDur;
+      const y = judgeY - (bt - songTime) * pxPerSec;
+      if (y < -10 || y > h + 10) continue;
+      ctx.strokeStyle = (b % 4 === 0) ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = (b % 4 === 0) ? 2 : 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(w, y);
+      ctx.stroke();
+    }
+
+    // Judgment Line
+    ctx.fillStyle = 'rgba(255, 59, 141, 0.85)';
+    ctx.fillRect(0, judgeY - 4, w, 8);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, judgeY - 1.5, w, 3);
+
+    // Subtle simultaneous-note connector lines
+    for (let i = 0; i < game.notes.length - 1; i++) {
+      const n1 = game.notes[i];
+      const n2 = game.notes[i + 1];
+      if (n1.hit || n2.hit) continue;
+      if (Math.abs(n1.time - n2.time) < 0.002) {
+        const y = judgeY - (n1.time - songTime) * pxPerSec;
+        if (y >= -30 && y <= h + 30) {
+          const x1 = (n1.lane + 0.5) * laneW;
+          const x2 = (n2.lane + 0.5) * laneW;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Pop-kun Notes
+    const noteW = Math.min(laneW - 8, 54);
+    const noteH = 18;
+    const r = noteH / 2;
+
+    for (let i = 0; i < game.notes.length; i++) {
+      const n = game.notes[i];
+      if (n.hit) continue;
+      const y = judgeY - (n.time - songTime) * pxPerSec;
+      if (y < -30 || y > h + 30) continue;
+
+      const cx = (n.lane + 0.5) * laneW;
+      const x = cx - noteW / 2;
+      const col = LANE_COLORS[n.lane];
+
+      ctx.save();
+      ctx.fillStyle = col.fill;
+      ctx.strokeStyle = col.dark;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(x, y - noteH / 2, noteW, noteH, r);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.beginPath();
+      ctx.roundRect(x + 5, y - noteH / 2 + 2.5, noteW - 10, 5, 3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Particles
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const p = game.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.life -= 0.045;
+      if (p.life <= 0) {
+        game.particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Judgment Popup
+    if (game.judgePopup) {
+      const elapsed = performance.now() - game.judgePopup.time;
+      if (elapsed < 550) {
+        const alpha = Math.max(0, 1 - elapsed / 550);
+        const scale = elapsed < 80 ? 1.25 - (elapsed / 80) * 0.25 : 1.0;
+        ctx.save();
+        ctx.translate(w / 2, h * 0.42);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+
+        ctx.font = '900 34px system-ui, sans-serif';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(15,23,42,0.85)';
+        ctx.strokeText(game.judgePopup.text, 0, 0);
+        ctx.fillStyle = game.judgePopup.color;
+        ctx.fillText(game.judgePopup.text, 0, 0);
+
+        if (game.judgePopup.sub) {
+          ctx.font = '800 13px system-ui, sans-serif';
+          ctx.fillStyle = game.judgePopup.sub === 'FAST' ? '#38bdf8' : '#fb7185';
+          ctx.fillText(game.judgePopup.sub, 0, 20);
+        }
+
+        if (game.combo >= 2) {
+          ctx.font = '900 22px system-ui, sans-serif';
+          ctx.strokeText(`${game.combo} COMBO`, 0, -34);
+          ctx.fillStyle = '#fde047';
+          ctx.fillText(`${game.combo} COMBO`, 0, -34);
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function stopAudioPlayback() {
+    if (game && game.audioEl) {
+      game.audioEl.pause();
+      game.audioEl.currentTime = 0;
+    }
+  }
+
+  function finishGame() {
+    game.finished = true;
+    stopAudioPlayback();
+    if (rafId) cancelAnimationFrame(rafId);
+
+    const isClear = game.gauge >= 66.6;
+    const isFC = game.counts.bad === 0 && game.totalNotes > 0;
+    const grade = game.score >= 95000 ? 'S' : (game.score >= 85000 ? 'A' : (game.score >= 75000 ? 'B' : (game.score >= 60000 ? 'C' : 'D')));
+
+    let isNewRecord = false;
+    if (!game.customAudioUrl) {
+      const key = `${game.song.id}_${game.difficulty}`;
+      const prev = savedScores[key];
+      isNewRecord = !prev || game.score > prev.score;
+      savedScores[key] = {
+        score: Math.max(prev ? prev.score : 0, game.score),
+        grade: isNewRecord ? grade : prev.grade,
+        clear: (prev && prev.clear) || isClear,
+        fc: (prev && prev.fc) || isFC
+      };
+      saveScores();
+    }
+
+    const banner = document.getElementById('resultBanner');
+    banner.textContent = isClear ? 'STAGE CLEAR!!' : 'FAILED...';
+    banner.className = 'result-banner ' + (isClear ? 'clear' : 'failed');
+
+    document.getElementById('resultSub').textContent = `${game.song.title} / ${game.difficulty.toUpperCase()}`;
+    document.getElementById('resultGrade').textContent = grade;
+    document.getElementById('resultScore').textContent = String(game.score).padStart(6, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    document.getElementById('resultMaxCombo').textContent = `MAX COMBO: ${game.maxCombo}`;
+    document.getElementById('resCool').textContent = game.counts.cool;
+    document.getElementById('resGreat').textContent = game.counts.great;
+    document.getElementById('resGood').textContent = game.counts.good;
+    document.getElementById('resBad').textContent = game.counts.bad;
+
+    const badgesEl = document.getElementById('resultBadges');
+    badgesEl.innerHTML = '';
+    if (isFC) badgesEl.innerHTML += `<span class="clear-badge fc" style="font-size:0.8rem; padding:4px 10px;">★ FULL COMBO!</span>`;
+    if (isNewRecord) badgesEl.innerHTML += `<span class="clear-badge" style="background:#0284c7; font-size:0.8rem; padding:4px 10px;">NEW RECORD!</span>`;
+
+    document.getElementById('resultModal').classList.add('active');
+  }
+
+  function togglePause() {
+    if (!game || game.finished) return;
+    if (!game.paused) {
+      game.paused = true;
+      game.pausedAt = audioCtx.currentTime;
+      if (game.useMp3 && game.audioEl && game.audioStarted) game.audioEl.pause();
+      if (rafId) cancelAnimationFrame(rafId);
+      document.getElementById('pauseModal').classList.add('active');
+    } else {
+      const pausedDur = audioCtx.currentTime - game.pausedAt;
+      game.songStartTime += pausedDur;
+      game.paused = false;
+      if (game.useMp3 && game.audioEl && game.audioStarted) game.audioEl.play().catch(() => {});
+      document.getElementById('pauseModal').classList.remove('active');
+      rafId = requestAnimationFrame(gameLoop);
+    }
+  }
+
+  function backToMenu() {
+    if (rafId) cancelAnimationFrame(rafId);
+    stopAudioPlayback();
+    game = null;
+    document.getElementById('pauseModal').classList.remove('active');
+    document.getElementById('resultModal').classList.remove('active');
+    gameScreen.classList.remove('active');
+    menuScreen.classList.add('active');
+    renderSongList();
+  }
+
+  /* =========================================================
+     7. EVENT LISTENERS (KEYBOARD, LOCAL MP3, SETTINGS)
+     ========================================================= */
+  let remappingLane = -1;
+
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+
+    if (remappingLane >= 0) {
+      e.preventDefault();
+      if (k === 'escape') {
+        remappingLane = -1;
+        renderKeyConfigGrid();
+        return;
+      }
+      if (k.length === 1 || k === 'enter' || k === ' ') {
+        settings.keys[remappingLane] = k;
+        saveSettings();
+        remappingLane = -1;
+        renderKeyConfigGrid();
+        renderMiniKeyGuide();
+      }
+      return;
+    }
+
+    if (game && !game.finished) {
+      if (k === 'escape') {
+        e.preventDefault();
+        togglePause();
+        return;
+      }
+      const laneIdx = settings.keys.indexOf(k);
+      if (laneIdx !== -1) {
+        e.preventDefault();
+        if (!e.repeat) handleLanePress(laneIdx);
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (!game) return;
+    const laneIdx = settings.keys.indexOf(e.key.toLowerCase());
+    if (laneIdx !== -1) handleLaneRelease(laneIdx);
+  });
+
+  // Local MP3 Loader Modal & Tap Tempo
+  let tapTimes = [];
+  document.getElementById('openLocalMp3Btn').onclick = () => {
+    document.getElementById('localMp3Msg').textContent = '';
+    document.getElementById('localMp3Modal').classList.add('active');
+  };
+  document.getElementById('closeLocalMp3Btn').onclick = () => {
+    document.getElementById('localMp3Modal').classList.remove('active');
+  };
+
+  document.getElementById('tapTempoBtn').onclick = () => {
+    const now = performance.now();
+    if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+    tapTimes.push(now);
+    if (tapTimes.length > 6) tapTimes.shift();
+    if (tapTimes.length >= 2) {
+      const avgMs = (tapTimes[tapTimes.length - 1] - tapTimes[0]) / (tapTimes.length - 1);
+      const bpm = Math.round(60000 / avgMs);
+      if (bpm >= 60 && bpm <= 260) {
+        document.getElementById('localBpmInput').value = bpm;
+      }
+    }
+  };
+
+  document.getElementById('startLocalMp3Btn').onclick = () => {
+    const fileInput = document.getElementById('localAudioFile');
+    const msgEl = document.getElementById('localMp3Msg');
+    if (!fileInput.files || fileInput.files.length === 0) {
+      msgEl.textContent = '※ 音声ファイルを選択してください！';
+      return;
+    }
+    const file = fileInput.files[0];
+    const bpm = Math.max(60, Math.min(260, Number(document.getElementById('localBpmInput').value) || 150));
+    const startOffset = Math.max(0, Number(document.getElementById('localStartOffset').value) || 0);
+    const diff = document.getElementById('localDiffSelect').value;
+    const blobUrl = URL.createObjectURL(file);
+
+    customLocalSong = {
+      id: 'local_custom',
+      title: file.name.replace(/\.[^/.]+$/, ''),
+      genre: 'LOCAL MP3',
+      bpm,
+      startOffset,
+      synthStyle: 'ska',
+      seed: 777
+    };
+
+    document.getElementById('localMp3Modal').classList.remove('active');
+    launchGameWithSong(customLocalSong, diff, blobUrl);
+  };
+
+  // Key Config Modal
+  function renderKeyConfigGrid() {
+    const grid = document.getElementById('keyConfigGrid');
+    const hint = document.getElementById('keyConfigHint');
+    grid.innerHTML = '';
+    hint.textContent = remappingLane >= 0 ? `レーン ${remappingLane + 1} に割り当てるキーを押してください...` : '';
+
+    for (let i = 0; i < LANE_COUNT; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'key-remap-btn' + (remappingLane === i ? ' listening' : '');
+      btn.style.gridColumn = i + 1;
+      btn.style.gridRow = LANE_COLORS[i].row;
+      btn.style.background = LANE_COLORS[i].fill;
+      btn.textContent = remappingLane === i ? '?' : formatKeyLabel(settings.keys[i]);
+      btn.onclick = () => {
+        remappingLane = i;
+        renderKeyConfigGrid();
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  document.getElementById('openKeyConfigBtn').onclick = () => {
+    remappingLane = -1;
+    renderKeyConfigGrid();
+    document.getElementById('keyConfigModal').classList.add('active');
+  };
+  document.getElementById('closeKeyConfigBtn').onclick = () => {
+    remappingLane = -1;
+    document.getElementById('keyConfigModal').classList.remove('active');
+  };
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.preset);
+      settings.keys = [...KEY_PRESETS[idx]];
+      saveSettings();
+      remappingLane = -1;
+      renderKeyConfigGrid();
+      renderMiniKeyGuide();
+    };
+  });
+
+  // Settings Controls
+  const hiSpeedSelect = document.getElementById('hiSpeedSelect');
+  const offsetRange = document.getElementById('offsetRange');
+  const offsetVal = document.getElementById('offsetVal');
+  const volumeRange = document.getElementById('volumeRange');
+  const hitSoundToggle = document.getElementById('hitSoundToggle');
+
+  hiSpeedSelect.value = String(settings.hiSpeed);
+  hiSpeedSelect.onchange = () => { settings.hiSpeed = Number(hiSpeedSelect.value); saveSettings(); };
+
+  offsetRange.value = String(settings.offsetMs);
+  offsetVal.textContent = `${settings.offsetMs > 0 ? '+' : ''}${settings.offsetMs}ms`;
+  offsetRange.oninput = () => {
+    settings.offsetMs = Number(offsetRange.value);
+    offsetVal.textContent = `${settings.offsetMs > 0 ? '+' : ''}${settings.offsetMs}ms`;
+    saveSettings();
+  };
+
+  volumeRange.value = String(Math.round(settings.volume * 100));
+  volumeRange.oninput = () => {
+    settings.volume = Number(volumeRange.value) / 100;
+    if (masterGain && audioCtx) masterGain.gain.setValueAtTime(settings.volume, audioCtx.currentTime);
+    if (game && game.audioEl) game.audioEl.volume = settings.volume;
+    saveSettings();
+  };
+
+  function updateHitSoundBtn() {
+    hitSoundToggle.textContent = settings.hitSound ? 'ON' : 'OFF';
+    hitSoundToggle.className = 'toggle-pill' + (settings.hitSound ? ' on' : '');
+  }
+  updateHitSoundBtn();
+  hitSoundToggle.onclick = () => {
+    settings.hitSound = !settings.hitSound;
+    updateHitSoundBtn();
+    saveSettings();
+  };
+
+  // Play & Navigation Buttons
+  document.getElementById('startPlayBtn').onclick = () => {
+    const song = SONGS.find(s => s.id === selectedSongId);
+    launchGameWithSong(song, selectedDiff, null);
+  };
+  document.getElementById('pauseBtn').onclick = togglePause;
+  document.getElementById('resumeBtn').onclick = togglePause;
+  document.getElementById('pauseRetryBtn').onclick = () => {
+    if (game.customAudioUrl) launchGameWithSong(game.song, game.difficulty, game.customAudioUrl);
+    else launchGameWithSong(game.song, game.difficulty, null);
+  };
+  document.getElementById('pauseMenuBtn').onclick = backToMenu;
+  document.getElementById('resultRetryBtn').onclick = () => {
+    if (game.customAudioUrl) launchGameWithSong(game.song, game.difficulty, game.customAudioUrl);
+    else launchGameWithSong(game.song, game.difficulty, null);
+  };
+  document.getElementById('resultMenuBtn').onclick = backToMenu;
+
+  // Boot: Probe all 10 MP3 files in parallel so badges update automatically
+  window.addEventListener('pointerdown', () => {
+    window.focus();
+  });
+
+  initGaugeBars();
+  renderMiniKeyGuide();
+  renderSongList();
+  Promise.all(SONGS.map(s => probeMp3File(s))).then(() => {
+    renderSongList();
+  });
+})();
+</script>
+</body>
+</html>
